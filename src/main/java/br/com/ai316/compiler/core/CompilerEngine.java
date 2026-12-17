@@ -14,7 +14,7 @@ public final class CompilerEngine {
     private final List<Rule> rules;
 
     public CompilerEngine() {
-        this(List.of(new StringIdentityRule(), new EmptyCatchRule()));
+        this(List.of(new StringIdentityRule(), new EmptyCatchRule(), new DiscardedThrowableRule()));
     }
 
     public CompilerEngine(List<Rule> rules) {

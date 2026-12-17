@@ -17,9 +17,9 @@ Alertas CodeQL aparecem no GitHub Security, e não significam automaticamente qu
 
 ## Compiler Comparison
 
-O corpus versionado em `comparison/corpus/` contém casos positivos, negativos, erros de sintaxe e tipo, três padrões mapeados pelas regras 316, um alerta intencional (falso positivo potencial) e um defeito que ainda não detectamos (`DeadException`).
+O corpus versionado em `comparison/corpus/` contém casos positivos, negativos, erros de sintaxe e tipo, cinco padrões de risco mapeados pelas regras 316 (incluindo DeadException e Throwable personalizado), testes negativos de uso válido, e um alerta intencional (falso positivo potencial).
 
-O manifesto registra expectativas **atuais**, não o que seria ideal. Um caso que passa pode representar uma limitação conhecida: detectar uma exceção criada e não lançada não é uma regra 316 neste momento.
+O manifesto registra expectativas **atuais**, não o que seria ideal. Um caso que passa pode representar uma limitação conhecida. A regra 316-JAVA-003 foi implementada a partir da lacuna DeadException encontrada no relatório anterior. Ela detecta o descarte de construções avulsas de Throwable, não toda criação de uma exceção não lançada.
 
 ### Execução local sem Maven, sem IA
 

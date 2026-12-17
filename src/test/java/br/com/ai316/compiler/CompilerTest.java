@@ -48,6 +48,68 @@ public final class CompilerTest {
             check(!has(engine.compile(List.of(handled), root.resolve("handled"), null, false), "316-JAVA-002"),
                     "Catch com tratamento não dispara regra");
 
+            Path discarded = source(root, "Discarded", """
+                    class Discarded {
+                        void run() {
+                            new IllegalStateException("falha");
+                        }
+                    }
+                    """);
+            var dead = engine.compile(List.of(discarded), root.resolve("dead"), null, false);
+            var discardedFindings = dead.findings().stream()
+                    .filter(f -> f.code().equals("316-JAVA-003")).toList();
+            check(dead.generated() && discardedFindings.size() == 1
+                            && discardedFindings.getFirst().severity() == Finding.Severity.WARNING
+                            && discardedFindings.getFirst().line() == 3 && discardedFindings.getFirst().column() == 9,
+                    "Construcao descartada de Throwable: exatamente um warning na linha e coluna corretas");
+
+            var strictDead = engine.compile(List.of(discarded), root.resolve("strict-dead"), null, true);
+            check(!strictDead.generated() && !strictDead.hasErrors()
+                            && has(strictDead, "316-JAVA-003") && !Files.exists(root.resolve("strict-dead/Discarded.class")),
+                    "Modo estrito bloqueia Throwable descartado antes da geracao");
+
+            Path subclasses = source(root, "Subclasses", """
+                    class Subclasses {
+                        static class Failure extends Exception {}
+                        void run() {
+                            new Failure();
+                            new AssertionError("failure");
+                            new RuntimeException() {};
+                        }
+                    }
+                    """);
+            var subResult = engine.compile(List.of(subclasses), root.resolve("subclasses"), null, false);
+            check(subResult.generated() && subResult.findings().stream()
+                            .filter(f -> f.code().equals("316-JAVA-003")).count() == 3,
+                    "Reconhece subclasses checked, Error e classes anonimas pela semantica");
+
+            Path usedThrowable = source(root, "UsedThrowable", """
+                    class UsedThrowable {
+                        void thrown() { throw new IllegalStateException("falha"); }
+                        Throwable returned() { return new Exception("retorno"); }
+                        void assigned() { Throwable stored = new RuntimeException(); consume(stored); }
+                        void argument() { consume(new RuntimeException()); }
+                        void chained() { new RuntimeException().printStackTrace(); }
+                        void consume(Throwable value) {}
+                    }
+                    """);
+            var used = engine.compile(List.of(usedThrowable), root.resolve("used-throwable"), null, false);
+            check(used.generated() && !has(used, "316-JAVA-003"),
+                    "Sem alerta quando a instancia e lancada, retornada, atribuida ou utilizada");
+
+            Path ordinary = source(root, "Ordinary", """
+                    class Ordinary {
+                        static class Exception {}
+                        void run() {
+                            new Exception();
+                            new Object();
+                        }
+                    }
+                    """);
+            var ordinaryResult = engine.compile(List.of(ordinary), root.resolve("ordinary"), null, false);
+            check(ordinaryResult.generated() && !has(ordinaryResult, "316-JAVA-003"),
+                    "Classe comum chamada Exception nao e confundida com java.lang.Throwable");
+
             Path broken = source(root, "Broken", "class Broken { int x = ; }");
             check(engine.compile(List.of(broken), root.resolve("broken"), null, false).hasErrors(),
                     "Erro sintático reportado");

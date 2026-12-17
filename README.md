@@ -82,8 +82,13 @@ A resposta é **sugestão não verificada**, nunca determina a aprovação do bu
 |---|---|---|
 | 316-JAVA-001 | Operadores == ou != com dois operandos String | Warning |
 | 316-JAVA-002 | Catch sem instruções (inclusive se contiver só comentários) | Warning |
+| 316-JAVA-003 | Construção avulsa de Throwable cujo resultado é descartado | Warning |
 
-São indícios de problemas, não provas de bugs: identidade de referência e exceções ignoradas podem ser intencionais.
+São indícios de problemas, não provas de bugs: identidade de referência, exceções ignoradas ou construções descartadas podem ser intencionais. Um construtor personalizado pode ter efeitos colaterais.
+
+## Aprenda o compilador
+
+O [guia técnico e exercícios](docs/COMPILER-GUIDE.md) explica o javac, as ASTs, a resolução de tipos, o motor, as regras, a IA e a nova regra 316-JAVA-003, inclusive uma demonstração com bytecode.
 
 ## Arquitetura
 
