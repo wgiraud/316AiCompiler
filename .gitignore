@@ -4,3 +4,8 @@
 *.iml
 *.class
 .env
+
+# Python comparison runner and tooling build outputs
+__pycache__/
+*.py[cod]
+**/target/

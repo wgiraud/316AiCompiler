@@ -119,13 +119,24 @@ O mercado já oferece análise estática, autofix e IA. Nosso objetivo não é a
 
 Leia [estratégia e roadmap](docs/ROADMAP.md) para a comparação com javac, Error Prone, SonarQube e Checkmarx.
 
+## Integração contínua e Compiler Comparison
+
+Além do Java 21 CI, o projeto inclui CodeQL, Gitleaks, Actionlint e configuração do Dependabot. A esteira **Compiler Comparison** compara o mesmo corpus versionado com javac, 316AiCompiler nos modos normal e estrito e, em um job separado, Error Prone.
+
+```bash
+bash scripts/build.sh
+python3 scripts/compare_compilers.py
+```
+
+Os relatórios CSV, JSON e Markdown são publicados como artifacts pela CI. Consulte [esteiras, metodologia e execução com Error Prone](docs/CI.md).
+
 ## Limites do MVP
 
 - Java 21, arquivos locais, sem integração automática Maven/Gradle ou resolução de dependências.
 - Annotation processors desativados (`-proc:none`): Lombok, MapStruct e outros precisam de integração futura.
 - Não executa código compilado, não é sandbox de segurança e não analisa fluxo interprocedural.
 - Diretório de saída não é limpo automaticamente; use um diretório novo por build se precisar evitar classes antigas. A geração não é uma transação atômica.
-- Sem alterações automáticas, benchmark, cobertura de segurança ou garantia de correção semântica fornecida pela IA.
+- Sem alterações automáticas, benchmark controlado, garantia de cobertura de segurança ou garantia de correção semântica fornecida pela IA. A comparação inicial registra somente tempos de processo e um corpus pequeno.
 - Integração Ollama real precisa ser validada na VM; os testes não exigem um modelo.
 
 ## Referências

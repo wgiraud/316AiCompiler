@@ -1,0 +1,3 @@
+class SyntaxError {
+    int value = ;
+}

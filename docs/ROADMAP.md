@@ -46,7 +46,7 @@ Java 21, CLI, regras AST, diagnósticos estruturados, modo estrito, testes, cont
 
 ## Como iremos provar o diferencial
 
-Construir corpus versionado de projetos pequenos, casos reais anonimizados e testes de regressão, executado no mesmo JDK e hardware. Comparar javac, Error Prone e 316 nas mesmas entradas e, quando disponíveis, SonarQube e Checkmarx com suas configurações documentadas.
+Um corpus inicial versionado está integrado à esteira [Compiler Comparison](CI.md). Expandiremos com projetos pequenos, casos reais anonimizados e testes de regressão, executados no mesmo JDK e hardware. Comparar javac, Error Prone e 316 nas mesmas entradas e, quando disponíveis, SonarQube e Checkmarx com suas configurações documentadas.
 
 | Métrica | Como medir |
 |---|---|
