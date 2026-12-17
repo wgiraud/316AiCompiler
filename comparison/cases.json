@@ -1,0 +1,15 @@
+[
+  {"id":"clean","source":"clean/Clean.java","valid":true,"expected_rules":[],"classification":"known-good"},
+  {"id":"string-identity","source":"string-identity/StringIdentity.java","valid":true,"expected_rules":["316-JAVA-001"],"classification":"risk"},
+  {"id":"string-negated","source":"string-negated/StringNegated.java","valid":true,"expected_rules":["316-JAVA-001"],"classification":"risk"},
+  {"id":"empty-catch","source":"empty-catch/EmptyCatch.java","valid":true,"expected_rules":["316-JAVA-002"],"classification":"risk"},
+  {"id":"handled-catch","source":"handled-catch/HandledCatch.java","valid":true,"expected_rules":[],"classification":"known-good"},
+  {"id":"primitive-identity","source":"primitive-identity/PrimitiveIdentity.java","valid":true,"expected_rules":[],"classification":"known-good"},
+  {"id":"syntax-error","source":"syntax-error/SyntaxError.java","valid":false,"expected_rules":[],"classification":"invalid"},
+  {"id":"type-error","source":"type-error/TypeError.java","valid":false,"expected_rules":[],"classification":"invalid"},
+  {"id":"explicit-identity","source":"explicit-identity/ExplicitIdentity.java","valid":true,"expected_rules":["316-JAVA-001"],"classification":"intentional-identity"},
+  {"id":"dead-exception","source":"dead-exception/DeadException.java","valid":true,"expected_rules":["316-JAVA-003"],"classification":"risk","error_prone_expected":["DeadException"]},
+  {"id":"custom-throwable","source":"custom-throwable/CustomThrowable.java","valid":true,"expected_rules":["316-JAVA-003"],"classification":"risk"},
+  {"id":"used-throwable","source":"used-throwable/UsedThrowable.java","valid":true,"expected_rules":[],"classification":"known-good"},
+  {"id":"ordinary-construction","source":"ordinary-construction/OrdinaryConstruction.java","valid":true,"expected_rules":[],"classification":"known-good"}
+]

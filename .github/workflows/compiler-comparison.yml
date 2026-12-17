@@ -1,0 +1,83 @@
+name: Compiler Comparison
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    name: javac vs 316AiCompiler
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build compiler
+        run: bash scripts/build.sh
+      - name: Compare expected outcomes
+        run: python3 scripts/compare_compilers.py --output build/comparison/baseline
+      - name: Publish summary
+        if: always()
+        run: |
+          if test -f build/comparison/baseline/report.md; then
+            cat build/comparison/baseline/report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload baseline report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compiler-comparison-baseline
+          path: build/comparison/baseline/
+          retention-days: 14
+          if-no-files-found: warn
+
+  error-prone:
+    name: Reference - Google Error Prone
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build compiler
+        run: bash scripts/build.sh
+      - name: Resolve pinned Error Prone dependencies
+        run: |
+          mvn --batch-mode --no-transfer-progress --strict-checksums \
+            -f tools/error-prone/pom.xml \
+            org.apache.maven.plugins:maven-dependency-plugin:3.8.1:copy-dependencies \
+            -DincludeScope=runtime -DoutputDirectory="$RUNNER_TEMP/error-prone"
+      - name: Compare all three tools
+        run: |
+          python3 scripts/compare_compilers.py \
+            --error-prone-dir "$RUNNER_TEMP/error-prone" \
+            --output build/comparison/reference
+      - name: Publish summary
+        if: always()
+        run: |
+          if test -f build/comparison/reference/report.md; then
+            cat build/comparison/reference/report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload comparative report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compiler-comparison-reference
+          path: build/comparison/reference/
+          retention-days: 14
+          if-no-files-found: warn
